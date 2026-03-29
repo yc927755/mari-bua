@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Snake Game with Restart</title>
+  <style>
+    body {
+      text-align: center;
+      background: white;
+    }
+    canvas {
+      background: white;
+      display: block;
+      margin: auto;
+      border: 2px solid black;
+    }
+    #playAgain {
+      display: none;
+      margin: 20px auto;
+      padding: 10px 20px;
+      font-size: 18px;
+      background: lime;
+      border: none;
+      cursor: pointer;
+    }
+    .controls {
+      margin-top: 20px;
+    }
+    .controls button {
+      padding: 10px 20px;
+      margin: 5px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas" width="400" height="400"></canvas>
+  <button id="playAgain">Play Again</button>
+
+  <div class="controls">
+    <button onclick="setDirection('left')">Left</button>
+    <button onclick="setDirection('up')">Up</button>
+    <button onclick="setDirection('down')">Down</button>
+    <button onclick="setDirection('right')">Right</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const playAgainBtn = document.getElementById("playAgain");
+
+    let snake, dx, dy, food, game;
+
+    function initGame() {
+      snake = [{x: 200, y: 200}];
+      dx = 20; dy = 0;
+      food = {
+        x: Math.floor(Math.random() * 20) * 20,
+        y: Math.floor(Math.random() * 20) * 20
+      };
+      playAgainBtn.style.display = "none";
+      game = setInterval(update, 300); // Snake speed slowed down
+    }
+
+    function drawBackgroundText() {
+      ctx.fillStyle = "black";
+      ctx.font = "20px Arial";
+      ctx.fillText("mari bua", 150, 30);
+    }
+
+    function drawSnake() {
+      ctx.fillStyle = "yellow";
+      snake.forEach(part => ctx.fillRect(part.x, part.y, 20, 20));
+    }
+
+    function drawFood() {
+      ctx.fillStyle = "red";
+      ctx.fillRect(food.x, food.y, 20, 20);
+    }
+
+    function moveSnake() {
+      const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+      snake.unshift(head);
+
+      if (head.x === food.x && head.y === food.y) {
+        food.x = Math.floor(Math.random() * 20) * 20;
+        food.y = Math.floor(Math.random() * 20) * 20;
+      } else {
+        snake.pop();
+      }
+    }
+
+    function checkCollision() {
+      const head = snake[0];
+      if (head.x < 0 || head.x >= canvas.width || head.y < 0 || head.y >= canvas.height) {
+        clearInterval(game);
+        playAgainBtn.style.display = "block";
+      }
+    }
+
+    function update() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawBackgroundText();
+      drawFood();
+      moveSnake();
+      drawSnake();
+      checkCollision();
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft" && dx !== 20) {
+        dx = -20; dy = 0;
+      } else if (e.key === "ArrowRight" && dx !== -20) {
+        dx = 20; dy = 0;
+      } else if (e.key === "ArrowUp" && dy !== 20) {
+        dx = 0; dy = -20;
+      } else if (e.key === "ArrowDown" && dy !== -20) {
+        dx = 0; dy = 20;
+      }
+    });
+
+    function setDirection(direction) {
+      if (direction === "left" && dx !== 20) {
+        dx = -20; dy = 0;
+      } else if (direction === "right" && dx !== -20) {
+        dx = 20; dy = 0;
+      } else if (direction === "up" && dy !== 20) {
+        dx = 0; dy = -20;
+      } else if (direction === "down" && dy !== -20) {
+        dx = 0; dy = 20;
+      }
+    }
+
+    playAgainBtn.addEventListener("click", () => {
+      initGame();
+    });
+
+    initGame();
+  </script>
+</body>
+</html>    
